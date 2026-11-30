@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Versus Roulette — Single Wheel % Battle</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --panel: #0d172a;
+      --panel-alt: #13213c;
+      --border: #1e335c;
+      --border-hi: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --p1: #38bdf8;
+      --p2: #f97316;
+      --ok: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 850;
+      letter-spacing: 0.2px;
+    }
+
+    .status-pill {
+      font-size: 12px;
+      font-weight: 750;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--border-hi);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background: var(--p1);
+      color: #03111f;
+      border: none;
+      font-weight: 850;
+    }
+
+    .btn.ok {
+      background: var(--ok);
+      color: #031409;
+      border: none;
+      font-weight: 850;
+    }
+
+    .btn.danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    /* Single Wheel Stage */
+    .wheel-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: 310px;
+      height: 310px;
+      max-width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 20px solid #ffffff;
+      z-index: 3;
+    }
+
+    canvas.wheel-canvas {
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      border: 3px solid var(--border-hi);
+      background: #0a1222;
+      display: block;
+    }
+
+    .selected-level-box {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .selected-level-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .selected-level-name {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    /* Players Percentage Comparison */
+    .versus-cards {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    @media (max-width: 680px) {
+      .versus-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .player-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .player-card.p1 {
+      border-top: 3px solid var(--p1);
+    }
+
+    .player-card.p2 {
+      border-top: 3px solid var(--p2);
+    }
+
+    .player-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .player-name-input {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 850;
+      padding: 3px 6px;
+      border-radius: 7px;
+      width: 145px;
+    }
+
+    .player-name-input:focus {
+      outline: none;
+      border-color: var(--border-hi);
+      background: var(--bg);
+    }
+
+    .score-badge {
+      font-size: 13px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .pct-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pct-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 850;
+      text-align: center;
+    }
+
+    .pct-input:focus {
+      outline: none;
+      border-color: var(--border-hi);
+    }
+
+    .vs-pill {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto;
+      border-radius: 12px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border-hi);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 950;
+    }
+
+    .round-footer {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    /* Round History */
+    .history-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    /* Full List Sidebar */
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .list-header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 850;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .field:focus {
+      outline: none;
+      border-color: var(--border-hi);
+    }
+
+    .full-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 500px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .list-item.selected {
+      border-color: var(--border-hi);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .item-idx {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      min-width: 22px;
+    }
+
+    .item-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      border-color: var(--danger);
+    }
+
+    /* Bulk Edit Modal */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(2, 6, 14, 0.8);
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    textarea.field {
+      min-height: 170px;
+      resize: vertical;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Versus Roulette</h1>
+        <span class="status-pill">Single Wheel • % Battle</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="open-bulk-btn" class="btn" type="button">Bulk Edit List</button>
+        <button id="reset-scores-btn" class="btn" type="button">Reset Scores</button>
+        <button id="reset-default-btn" class="btn danger" type="button">Reset Default</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="card">
+        <div class="wheel-stage">
+          <div class="wheel-wrap">
+            <div class="wheel-pointer"></div>
+            <canvas id="wheel-canvas" class="wheel-canvas" width="300" height="300"></canvas>
+          </div>
+
+          <button id="spin-btn" class="btn primary" type="button" style="font-size:15px;padding:11px 24px;">
+            Spin Level for Both
+          </button>
+
+          <div class="selected-level-box">
+            <div class="selected-level-label">Selected Level for Both Players</div>
+            <div id="selected-level-name" class="selected-level-name">Spin the wheel to pick a level</div>
+          </div>
+
+          <div class="versus-cards">
+            <!-- Player 1 -->
+            <div class="player-card p1">
+              <div class="player-head">
+                <input id="p1-name" class="player-name-input" type="text" value="Player 1" />
+                <span id="p1-score" class="score-badge" style="color:var(--p1);">0 pts</span>
+              </div>
+              <div class="pct-input-wrap">
+                <input id="p1-pct" class="pct-input" type="number" min="0" max="100" step="1" placeholder="0" />
+                <span style="font-weight:900;color:var(--muted);">%</span>
+              </div>
+            </div>
+
+            <div class="vs-pill">VS</div>
+
+            <!-- Player 2 -->
+            <div class="player-card p2">
+              <div class="player-head">
+                <input id="p2-name" class="player-name-input" type="text" value="Player 2" />
+                <span id="p2-score" class="score-badge" style="color:var(--p2);">0 pts</span>
+              </div>
+              <div class="pct-input-wrap">
+                <input id="p2-pct" class="pct-input" type="number" min="0" max="100" step="1" placeholder="0" />
+                <span style="font-weight:900;color:var(--muted);">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="round-footer">
+            <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+              <input id="remove-played-chk" type="checkbox" checked />
+              Remove level from wheel after round
+            </label>
+            <button id="finish-round-btn" class="btn ok" type="button" disabled>
+              Compare % &amp; Award Point
+            </button>
+          </div>
+        </div>
+
+        <div id="history-list" class="history-list"></div>
+      </section>
+
+      <!-- Full List Sidebar -->
+      <aside class="card">
+        <div class="list-header">
+          <h2>Full Level List (<span id="list-count">0</span>)</h2>
+        </div>
+
+        <form id="add-form" class="add-row">
+          <input id="new-item-input" class="field" type="text" placeholder="Add level..." autocomplete="off" />
+          <button class="btn primary" type="submit">Add</button>
+        </form>
+
+        <div id="full-list" class="full-list"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Bulk Edit Modal -->
+  <div id="bulk-modal" class="modal-bg" aria-hidden="true">
+    <div class="modal">
+      <h2 style="margin:0;font-size:16px;">Edit Full List (one level per line)</h2>
+      <textarea id="bulk-textarea" class="field"></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button id="cancel-bulk-btn" class="btn" type="button">Cancel</button>
+        <button id="save-bulk-btn" class="btn primary" type="button">Save List</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "versus_roulette_single_pct_v1";
+
+    const DEFAULT_ITEMS = [
+      { id: "i1", name: "Bloodbath" },
+      { id: "i2", name: "Sonic Wave" },
+      { id: "i3", name: "Cataclysm" },
+      { id: "i4", name: "Nine Circles" },
+      { id: "i5", name: "Slaughterhouse" },
+      { id: "i6", name: "Future Funk" },
+      { id: "i7", name: "Acheron" },
+      { id: "i8", name: "Subsuming Vortex" }
+    ];
+
+    const SLICE_COLORS = [
+      "#1d4ed8", "#0f766e", "#b45309", "#6d28d9",
+      "#be123c", "#0369a1", "#15803d", "#4338ca"
+    ];
+
+    let state = {
+      items: [],
+      selectedItem: null,
+      angle: 0,
+      spinning: false,
+      p1Name: "Player 1",
+      p2Name: "Player 2",
+      p1Score: 0,
+      p2Score: 0,
+      history: []
+    };
+
+    const canvas = document.getElementById("wheel-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const spinBtn = document.getElementById("spin-btn");
+    const selectedLevelNameEl = document.getElementById("selected-level-name");
+    const p1NameInput = document.getElementById("p1-name");
+    const p2NameInput = document.getElementById("p2-name");
+    const p1ScoreEl = document.getElementById("p1-score");
+    const p2ScoreEl = document.getElementById("p2-score");
+    const p1PctInput = document.getElementById("p1-pct");
+    const p2PctInput = document.getElementById("p2-pct");
+    const removePlayedChk = document.getElementById("remove-played-chk");
+    const finishRoundBtn = document.getElementById("finish-round-btn");
+    const historyListEl = document.getElementById("history-list");
+    const fullListEl = document.getElementById("full-list");
+    const listCountEl = document.getElementById("list-count");
+
+    const bulkModal = document.getElementById("bulk-modal");
+    const bulkTextarea = document.getElementById("bulk-textarea");
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.items)) state.items = parsed.items;
+          if (typeof parsed.p1Name === "string") state.p1Name = parsed.p1Name;
+          if (typeof parsed.p2Name === "string") state.p2Name = parsed.p2Name;
+          if (typeof parsed.p1Score === "number") state.p1Score = parsed.p1Score;
+          if (typeof parsed.p2Score === "number") state.p2Score = parsed.p2Score;
+          if (Array.isArray(parsed.history)) state.history = parsed.history;
+          return;
+        }
+      } catch (_) {}
+      state.items = DEFAULT_ITEMS.map((item) => ({ ...item }));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          items: state.items,
+          p1Name: state.p1Name,
+          p2Name: state.p2Name,
+          p1Score: state.p1Score,
+          p2Score: state.p2Score,
+          history: state.history
+        }));
+      } catch (_) {}
+    }
+
+    function drawWheel() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const r = cx - 4;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const count = state.items.length;
+      if (count === 0) {
+        ctx.fillStyle = "#13213c";
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "bold 14px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("Empty List", cx, cy);
+        return;
+      }
+
+      const arc = (Math.PI * 2) / count;
+
+      for (let i = 0; i < count; i++) {
+        const start = state.angle + i * arc;
+        const end = start + arc;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = SLICE_COLORS[i % SLICE_COLORS.length];
+        ctx.fill();
+
+        ctx.strokeStyle = "#070d19";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = count > 16 ? "bold 10px system-ui, sans-serif" : "bold 12.5px system-ui, sans-serif";
+
+        const label = state.items[i].name;
+        const maxLen = count > 16 ? 13 : 18;
+        const shortLabel = label.length > maxLen ? label.slice(0, maxLen - 1) + "…" : label;
+        ctx.fillText(shortLabel, r - 14, 0);
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+      ctx.fillStyle = "#070d19";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#38bdf8";
+      ctx.stroke();
+    }
+
+    function spinWheel() {
+      const count = state.items.length;
+      if (count === 0 || state.spinning) return;
+
+      const targetIdx = Math.floor(Math.random() * count);
+      const arc = (Math.PI * 2) / count;
+      const jitter = (Math.random() - 0.5) * arc * 0.65;
+      const targetSliceCenter = targetIdx * arc + arc / 2 + jitter;
+      const desiredMod = (-Math.PI / 2 - targetSliceCenter) % (Math.PI * 2);
+
+      const startAngle = state.angle;
+      const currentMod = startAngle % (Math.PI * 2);
+      let delta = desiredMod - currentMod;
+      if (delta <= 0) delta += Math.PI * 2;
+      const totalRotation = delta + (4 + Math.floor(Math.random() * 2)) * Math.PI * 2;
+
+      const duration = 1200;
+      const startTime = performance.now();
+
+      state.spinning = true;
+      selectedLevelNameEl.textContent = "Spinning...";
+      updateControls();
+
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        state.angle = startAngle + totalRotation * ease;
+        drawWheel();
+
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          state.spinning = false;
+          state.selectedItem = state.items[targetIdx] || null;
+          p1PctInput.value = "";
+          p2PctInput.value = "";
+          renderAll();
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    function updateControls() {
+      spinBtn.disabled = state.items.length === 0 || state.spinning;
+      finishRoundBtn.disabled = !state.selectedItem || state.spinning;
+
+      if (!state.spinning) {
+        selectedLevelNameEl.textContent = state.selectedItem
+          ? state.selectedItem.name
+          : "Spin the wheel to pick a level";
+      }
+
+      p1NameInput.value = state.p1Name;
+      p2NameInput.value = state.p2Name;
+      p1ScoreEl.textContent = `${state.p1Score} pts`;
+      p2ScoreEl.textContent = `${state.p2Score} pts`;
+    }
+
+    function renderList() {
+      listCountEl.textContent = String(state.items.length);
+      fullListEl.innerHTML = "";
+
+      if (state.items.length === 0) {
+        fullListEl.innerHTML = `<div style="color:var(--muted);font-size:13px;">No levels in list. Add some above.</div>`;
+        return;
+      }
+
+      state.items.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "list-item";
+        if (state.selectedItem && state.selectedItem.id === item.id) {
+          row.classList.add("selected");
+        }
+
+        const left = document.createElement("div");
+        left.className = "item-left";
+
+        const num = document.createElement("span");
+        num.className = "item-idx";
+        num.textContent = `#${idx + 1}`;
+
+        const name = document.createElement("span");
+        name.className = "item-name";
+        name.textContent = item.name;
+        name.title = item.name;
+
+        left.append(num, name);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "icon-btn";
+        delBtn.textContent = "X";
+        delBtn.title = "Remove level";
+        delBtn.addEventListener("click", () => {
+          state.items = state.items.filter((x) => x.id !== item.id);
+          if (state.selectedItem && state.selectedItem.id === item.id) {
+            state.selectedItem = null;
+          }
+          saveState();
+          renderAll();
+        });
+
+        row.append(left, delBtn);
+        fullListEl.appendChild(row);
+      });
+    }
+
+    function renderHistory() {
+      historyListEl.innerHTML = "";
+      state.history.forEach((entry) => {
+        const row = document.createElement("div");
+        row.className = "history-item";
+        row.innerHTML = `
+          <span><strong>${entry.level}</strong></span>
+          <span>${entry.p1Name}: ${entry.p1Pct}% vs ${entry.p2Name}: ${entry.p2Pct}%</span>
+          <span style="color:var(--ok);font-weight:850;">${entry.resultText}</span>
+        `;
+        historyListEl.appendChild(row);
+      });
+    }
+
+    function renderAll() {
+      drawWheel();
+      renderList();
+      renderHistory();
+      updateControls();
+    }
+
+    function clampPct(raw) {
+      const n = Number(raw);
+      if (!Number.isFinite(n)) return 0;
+      return Math.max(0, Math.min(100, Math.round(n)));
+    }
+
+    finishRoundBtn.addEventListener("click", () => {
+      if (!state.selectedItem || state.spinning) return;
+
+      const p1Pct = clampPct(p1PctInput.value);
+      const p2Pct = clampPct(p2PctInput.value);
+
+      let resultText = "Tie (0 pts)";
+      if (p1Pct > p2Pct) {
+        state.p1Score += 1;
+        resultText = `${state.p1Name} +1 pt`;
+      } else if (p2Pct > p1Pct) {
+        state.p2Score += 1;
+        resultText = `${state.p2Name} +1 pt`;
+      }
+
+      state.history.unshift({
+        level: state.selectedItem.name,
+        p1Name: state.p1Name,
+        p2Name: state.p2Name,
+        p1Pct,
+        p2Pct,
+        resultText
+      });
+
+      if (removePlayedChk.checked) {
+        state.items = state.items.filter((x) => x.id !== state.selectedItem.id);
+      }
+
+      state.selectedItem = null;
+      p1PctInput.value = "";
+      p2PctInput.value = "";
+
+      saveState();
+      renderAll();
+    });
+
+    spinBtn.addEventListener("click", spinWheel);
+
+    p1NameInput.addEventListener("input", () => {
+      state.p1Name = p1NameInput.value.trim() || "Player 1";
+      saveState();
+    });
+
+    p2NameInput.addEventListener("input", () => {
+      state.p2Name = p2NameInput.value.trim() || "Player 2";
+      saveState();
+    });
+
+    document.getElementById("add-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("new-item-input");
+      const val = input.value.trim();
+      if (!val) return;
+      state.items.push({
+        id: `item-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: val
+      });
+      input.value = "";
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("open-bulk-btn").addEventListener("click", () => {
+      bulkTextarea.value = state.items.map((x) => x.name).join("\n");
+      bulkModal.classList.add("open");
+      bulkModal.setAttribute("aria-hidden", "false");
+    });
+
+    document.getElementById("cancel-bulk-btn").addEventListener("click", () => {
+      bulkModal.classList.remove("open");
+      bulkModal.setAttribute("aria-hidden", "true");
+    });
+
+    document.getElementById("save-bulk-btn").addEventListener("click", () => {
+      const lines = bulkTextarea.value
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      state.items = lines.map((name, idx) => ({
+        id: `item-${Date.now()}-${idx}`,
+        name
+      }));
+      state.selectedItem = null;
+
+      bulkModal.classList.remove("open");
+      bulkModal.setAttribute("aria-hidden", "true");
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("reset-scores-btn").addEventListener("click", () => {
+      state.p1Score = 0;
+      state.p2Score = 0;
+      state.history = [];
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("reset-default-btn").addEventListener("click", () => {
+      state.items = DEFAULT_ITEMS.map((item) => ({ ...item }));
+      state.selectedItem = null;
+      state.p1Score = 0;
+      state.p2Score = 0;
+      state.history = [];
+      saveState();
+      renderAll();
+    });
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
