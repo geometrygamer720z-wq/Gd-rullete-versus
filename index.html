@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Versus Roulette — Single Wheel % Battle</title>
+  <title>Versus Roulette — AREDL % Battle</title>
   <style>
     :root {
       --bg: #070d19;
@@ -33,7 +33,7 @@
     }
 
     .app {
-      max-width: 1200px;
+      max-width: 820px;
       margin: 0 auto;
       padding: 16px;
       display: flex;
@@ -41,7 +41,6 @@
       gap: 16px;
     }
 
-    /* Top Bar */
     .topbar {
       display: flex;
       justify-content: space-between;
@@ -58,6 +57,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .brand h1 {
@@ -121,20 +121,6 @@
       border-color: rgba(239, 68, 68, 0.45);
     }
 
-    /* Main Grid */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 16px;
-      align-items: start;
-    }
-
-    @media (max-width: 920px) {
-      .main-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -142,7 +128,6 @@
       padding: 16px;
     }
 
-    /* Single Wheel Stage */
     .wheel-stage {
       display: flex;
       flex-direction: column;
@@ -152,8 +137,8 @@
 
     .wheel-wrap {
       position: relative;
-      width: 310px;
-      height: 310px;
+      width: 320px;
+      height: 320px;
       max-width: 100%;
       display: flex;
       align-items: center;
@@ -174,8 +159,8 @@
     }
 
     canvas.wheel-canvas {
-      width: 300px;
-      height: 300px;
+      width: 310px;
+      height: 310px;
       border-radius: 50%;
       border: 3px solid var(--border-hi);
       background: #0a1222;
@@ -207,7 +192,6 @@
       word-break: break-word;
     }
 
-    /* Players Percentage Comparison */
     .versus-cards {
       width: 100%;
       display: grid;
@@ -320,13 +304,12 @@
       padding-top: 4px;
     }
 
-    /* Round History */
     .history-list {
       margin-top: 14px;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-height: 200px;
+      max-height: 220px;
       overflow-y: auto;
     }
 
@@ -343,139 +326,6 @@
       font-size: 12.5px;
       font-weight: 700;
     }
-
-    /* Full List Sidebar */
-    .list-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .list-header h2 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 850;
-    }
-
-    .add-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .field {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 13px;
-    }
-
-    .field:focus {
-      outline: none;
-      border-color: var(--border-hi);
-    }
-
-    .full-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 500px;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
-
-    .list-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--panel-alt);
-      border: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .list-item.selected {
-      border-color: var(--border-hi);
-      background: rgba(56, 189, 248, 0.12);
-    }
-
-    .item-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .item-idx {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--muted);
-      min-width: 22px;
-    }
-
-    .item-name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .icon-btn {
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--muted);
-      border-radius: 7px;
-      padding: 3px 7px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .icon-btn:hover {
-      color: var(--text);
-      border-color: var(--danger);
-    }
-
-    /* Bulk Edit Modal */
-    .modal-bg {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      background: rgba(2, 6, 14, 0.8);
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
-
-    .modal-bg.open {
-      display: flex;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 440px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    textarea.field {
-      min-height: 170px;
-      resize: vertical;
-      font-family: inherit;
-    }
   </style>
 </head>
 <body>
@@ -483,120 +333,90 @@
     <header class="topbar">
       <div class="brand">
         <h1>Versus Roulette</h1>
-        <span class="status-pill">Single Wheel • % Battle</span>
+        <span id="aredl-status" class="status-pill">Loading AREDL...</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button id="open-bulk-btn" class="btn" type="button">Bulk Edit List</button>
         <button id="reset-scores-btn" class="btn" type="button">Reset Scores</button>
         <button id="reset-default-btn" class="btn danger" type="button">Reset Default</button>
       </div>
     </header>
 
-    <main class="main-grid">
-      <section class="card">
-        <div class="wheel-stage">
-          <div class="wheel-wrap">
-            <div class="wheel-pointer"></div>
-            <canvas id="wheel-canvas" class="wheel-canvas" width="300" height="300"></canvas>
+    <section class="card">
+      <div class="wheel-stage">
+        <div class="wheel-wrap">
+          <div class="wheel-pointer"></div>
+          <canvas id="wheel-canvas" class="wheel-canvas" width="310" height="310"></canvas>
+        </div>
+
+        <button id="spin-btn" class="btn primary" type="button" style="font-size:15px;padding:11px 24px;">
+          Spin Level for Both
+        </button>
+
+        <div class="selected-level-box">
+          <div class="selected-level-label">Selected Extreme Demon for Both Players</div>
+          <div id="selected-level-name" class="selected-level-name">Spin the wheel to pick a level</div>
+        </div>
+
+        <div class="versus-cards">
+          <div class="player-card p1">
+            <div class="player-head">
+              <input id="p1-name" class="player-name-input" type="text" value="Player 1" />
+              <span id="p1-score" class="score-badge" style="color:var(--p1);">0 pts</span>
+            </div>
+            <div class="pct-input-wrap">
+              <input id="p1-pct" class="pct-input" type="number" min="0" max="100" step="1" placeholder="0" />
+              <span style="font-weight:900;color:var(--muted);">%</span>
+            </div>
           </div>
 
-          <button id="spin-btn" class="btn primary" type="button" style="font-size:15px;padding:11px 24px;">
-            Spin Level for Both
+          <div class="vs-pill">VS</div>
+
+          <div class="player-card p2">
+            <div class="player-head">
+              <input id="p2-name" class="player-name-input" type="text" value="Player 2" />
+              <span id="p2-score" class="score-badge" style="color:var(--p2);">0 pts</span>
+            </div>
+            <div class="pct-input-wrap">
+              <input id="p2-pct" class="pct-input" type="number" min="0" max="100" step="1" placeholder="0" />
+              <span style="font-weight:900;color:var(--muted);">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="round-footer">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+            <input id="remove-played-chk" type="checkbox" checked />
+            Remove level from wheel after round
+          </label>
+          <button id="finish-round-btn" class="btn ok" type="button" disabled>
+            Compare % &amp; Award Point
           </button>
-
-          <div class="selected-level-box">
-            <div class="selected-level-label">Selected Level for Both Players</div>
-            <div id="selected-level-name" class="selected-level-name">Spin the wheel to pick a level</div>
-          </div>
-
-          <div class="versus-cards">
-            <!-- Player 1 -->
-            <div class="player-card p1">
-              <div class="player-head">
-                <input id="p1-name" class="player-name-input" type="text" value="Player 1" />
-                <span id="p1-score" class="score-badge" style="color:var(--p1);">0 pts</span>
-              </div>
-              <div class="pct-input-wrap">
-                <input id="p1-pct" class="pct-input" type="number" min="0" max="100" step="1" placeholder="0" />
-                <span style="font-weight:900;color:var(--muted);">%</span>
-              </div>
-            </div>
-
-            <div class="vs-pill">VS</div>
-
-            <!-- Player 2 -->
-            <div class="player-card p2">
-              <div class="player-head">
-                <input id="p2-name" class="player-name-input" type="text" value="Player 2" />
-                <span id="p2-score" class="score-badge" style="color:var(--p2);">0 pts</span>
-              </div>
-              <div class="pct-input-wrap">
-                <input id="p2-pct" class="pct-input" type="number" min="0" max="100" step="1" placeholder="0" />
-                <span style="font-weight:900;color:var(--muted);">%</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="round-footer">
-            <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer;">
-              <input id="remove-played-chk" type="checkbox" checked />
-              Remove level from wheel after round
-            </label>
-            <button id="finish-round-btn" class="btn ok" type="button" disabled>
-              Compare % &amp; Award Point
-            </button>
-          </div>
         </div>
-
-        <div id="history-list" class="history-list"></div>
-      </section>
-
-      <!-- Full List Sidebar -->
-      <aside class="card">
-        <div class="list-header">
-          <h2>Full Level List (<span id="list-count">0</span>)</h2>
-        </div>
-
-        <form id="add-form" class="add-row">
-          <input id="new-item-input" class="field" type="text" placeholder="Add level..." autocomplete="off" />
-          <button class="btn primary" type="submit">Add</button>
-        </form>
-
-        <div id="full-list" class="full-list"></div>
-      </aside>
-    </main>
-  </div>
-
-  <!-- Bulk Edit Modal -->
-  <div id="bulk-modal" class="modal-bg" aria-hidden="true">
-    <div class="modal">
-      <h2 style="margin:0;font-size:16px;">Edit Full List (one level per line)</h2>
-      <textarea id="bulk-textarea" class="field"></textarea>
-      <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button id="cancel-bulk-btn" class="btn" type="button">Cancel</button>
-        <button id="save-bulk-btn" class="btn primary" type="button">Save List</button>
       </div>
-    </div>
+
+      <div id="history-list" class="history-list"></div>
+    </section>
   </div>
 
   <script>
-    const STORAGE_KEY = "versus_roulette_single_pct_v1";
+    const STORAGE_KEY = "versus_roulette_aredl_v1";
+    const AREDL_LEVELS_URL = "https://api.aredl.net/v2/api/aredl/levels";
 
-    const DEFAULT_ITEMS = [
-      { id: "i1", name: "Bloodbath" },
-      { id: "i2", name: "Sonic Wave" },
-      { id: "i3", name: "Cataclysm" },
-      { id: "i4", name: "Nine Circles" },
-      { id: "i5", name: "Slaughterhouse" },
-      { id: "i6", name: "Future Funk" },
-      { id: "i7", name: "Acheron" },
-      { id: "i8", name: "Subsuming Vortex" }
+    const FALLBACK_ITEMS = [
+      { id: "f1", name: "#1 • GRIEF" },
+      { id: "f2", name: "#2 • Acheron" },
+      { id: "f3", name: "#3 • Slaughterhouse" },
+      { id: "f4", name: "#4 • Sonic Wave" },
+      { id: "f5", name: "#5 • Bloodbath" },
+      { id: "f6", name: "#6 • Cataclysm" }
     ];
 
     const SLICE_COLORS = [
       "#1d4ed8", "#0f766e", "#b45309", "#6d28d9",
       "#be123c", "#0369a1", "#15803d", "#4338ca"
     ];
+
+    let aredlCatalog = [];
 
     let state = {
       items: [],
@@ -610,6 +430,7 @@
       history: []
     };
 
+    const aredlStatusEl = document.getElementById("aredl-status");
     const canvas = document.getElementById("wheel-canvas");
     const ctx = canvas.getContext("2d");
 
@@ -624,30 +445,27 @@
     const removePlayedChk = document.getElementById("remove-played-chk");
     const finishRoundBtn = document.getElementById("finish-round-btn");
     const historyListEl = document.getElementById("history-list");
-    const fullListEl = document.getElementById("full-list");
-    const listCountEl = document.getElementById("list-count");
 
-    const bulkModal = document.getElementById("bulk-modal");
-    const bulkTextarea = document.getElementById("bulk-textarea");
-
-    function loadState() {
+    function loadSavedProgress() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.items)) state.items = parsed.items;
           if (typeof parsed.p1Name === "string") state.p1Name = parsed.p1Name;
           if (typeof parsed.p2Name === "string") state.p2Name = parsed.p2Name;
           if (typeof parsed.p1Score === "number") state.p1Score = parsed.p1Score;
           if (typeof parsed.p2Score === "number") state.p2Score = parsed.p2Score;
           if (Array.isArray(parsed.history)) state.history = parsed.history;
-          return;
+          if (Array.isArray(parsed.items) && parsed.items.length > 0) {
+            state.items = parsed.items;
+            return true;
+          }
         }
       } catch (_) {}
-      state.items = DEFAULT_ITEMS.map((item) => ({ ...item }));
+      return false;
     }
 
-    function saveState() {
+    function saveProgress() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           items: state.items,
@@ -658,6 +476,60 @@
           history: state.history
         }));
       } catch (_) {}
+    }
+
+    function extractAredlLevels(data) {
+      const list = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.levels)
+        ? data.levels
+        : Array.isArray(data?.data)
+        ? data.data
+        : [];
+
+      return list
+        .map((lvl, idx) => {
+          const name = String(lvl?.name || lvl?.title || lvl?.level_name || "").trim();
+          if (!name) return null;
+          const pos = lvl?.position ?? lvl?.rank ?? (idx + 1);
+          const id = String(lvl?.id ?? lvl?.level_id ?? `aredl-${idx + 1}`);
+          return {
+            id,
+            name: `#${pos} • ${name}`
+          };
+        })
+        .filter(Boolean);
+    }
+
+    async function fetchAredlDemons(forceResetList = false) {
+      aredlStatusEl.textContent = "Loading AREDL...";
+      try {
+        const res = await fetch(AREDL_LEVELS_URL, { headers: { Accept: "application/json" } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const demons = extractAredlLevels(json);
+
+        if (demons.length > 0) {
+          aredlCatalog = demons;
+          aredlStatusEl.textContent = `AREDL • ${demons.length} Extremes`;
+          if (forceResetList || state.items.length === 0) {
+            state.items = demons.map((d) => ({ ...d }));
+            state.selectedItem = null;
+            saveProgress();
+          }
+          renderAll();
+          return;
+        }
+        throw new Error("Empty AREDL list");
+      } catch (_) {
+        aredlStatusEl.textContent = "AREDL Offline • Fallback";
+        if (forceResetList || state.items.length === 0) {
+          state.items = FALLBACK_ITEMS.map((d) => ({ ...d }));
+          state.selectedItem = null;
+          saveProgress();
+        }
+        renderAll();
+      }
     }
 
     function drawWheel() {
@@ -679,11 +551,12 @@
         ctx.font = "bold 14px system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("Empty List", cx, cy);
+        ctx.fillText("No Levels Left", cx, cy);
         return;
       }
 
       const arc = (Math.PI * 2) / count;
+      const showLabels = count <= 48;
 
       for (let i = 0; i < count; i++) {
         const start = state.angle + i * arc;
@@ -696,23 +569,27 @@
         ctx.fillStyle = SLICE_COLORS[i % SLICE_COLORS.length];
         ctx.fill();
 
-        ctx.strokeStyle = "#070d19";
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        if (count <= 120) {
+          ctx.strokeStyle = "#070d19";
+          ctx.lineWidth = count > 40 ? 0.6 : 2;
+          ctx.stroke();
+        }
 
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(start + arc / 2);
-        ctx.textAlign = "right";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = "#ffffff";
-        ctx.font = count > 16 ? "bold 10px system-ui, sans-serif" : "bold 12.5px system-ui, sans-serif";
+        if (showLabels) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(start + arc / 2);
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#ffffff";
+          ctx.font = count > 20 ? "bold 9px system-ui, sans-serif" : "bold 12px system-ui, sans-serif";
 
-        const label = state.items[i].name;
-        const maxLen = count > 16 ? 13 : 18;
-        const shortLabel = label.length > maxLen ? label.slice(0, maxLen - 1) + "…" : label;
-        ctx.fillText(shortLabel, r - 14, 0);
-        ctx.restore();
+          const label = state.items[i].name;
+          const maxLen = count > 20 ? 12 : 18;
+          const shortLabel = label.length > maxLen ? label.slice(0, maxLen - 1) + "…" : label;
+          ctx.fillText(shortLabel, r - 12, 0);
+          ctx.restore();
+        }
       }
 
       ctx.beginPath();
@@ -783,55 +660,6 @@
       p2ScoreEl.textContent = `${state.p2Score} pts`;
     }
 
-    function renderList() {
-      listCountEl.textContent = String(state.items.length);
-      fullListEl.innerHTML = "";
-
-      if (state.items.length === 0) {
-        fullListEl.innerHTML = `<div style="color:var(--muted);font-size:13px;">No levels in list. Add some above.</div>`;
-        return;
-      }
-
-      state.items.forEach((item, idx) => {
-        const row = document.createElement("div");
-        row.className = "list-item";
-        if (state.selectedItem && state.selectedItem.id === item.id) {
-          row.classList.add("selected");
-        }
-
-        const left = document.createElement("div");
-        left.className = "item-left";
-
-        const num = document.createElement("span");
-        num.className = "item-idx";
-        num.textContent = `#${idx + 1}`;
-
-        const name = document.createElement("span");
-        name.className = "item-name";
-        name.textContent = item.name;
-        name.title = item.name;
-
-        left.append(num, name);
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "icon-btn";
-        delBtn.textContent = "X";
-        delBtn.title = "Remove level";
-        delBtn.addEventListener("click", () => {
-          state.items = state.items.filter((x) => x.id !== item.id);
-          if (state.selectedItem && state.selectedItem.id === item.id) {
-            state.selectedItem = null;
-          }
-          saveState();
-          renderAll();
-        });
-
-        row.append(left, delBtn);
-        fullListEl.appendChild(row);
-      });
-    }
-
     function renderHistory() {
       historyListEl.innerHTML = "";
       state.history.forEach((entry) => {
@@ -848,7 +676,6 @@
 
     function renderAll() {
       drawWheel();
-      renderList();
       renderHistory();
       updateControls();
     }
@@ -891,7 +718,7 @@
       p1PctInput.value = "";
       p2PctInput.value = "";
 
-      saveState();
+      saveProgress();
       renderAll();
     });
 
@@ -899,77 +726,42 @@
 
     p1NameInput.addEventListener("input", () => {
       state.p1Name = p1NameInput.value.trim() || "Player 1";
-      saveState();
+      saveProgress();
     });
 
     p2NameInput.addEventListener("input", () => {
       state.p2Name = p2NameInput.value.trim() || "Player 2";
-      saveState();
-    });
-
-    document.getElementById("add-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const input = document.getElementById("new-item-input");
-      const val = input.value.trim();
-      if (!val) return;
-      state.items.push({
-        id: `item-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        name: val
-      });
-      input.value = "";
-      saveState();
-      renderAll();
-    });
-
-    document.getElementById("open-bulk-btn").addEventListener("click", () => {
-      bulkTextarea.value = state.items.map((x) => x.name).join("\n");
-      bulkModal.classList.add("open");
-      bulkModal.setAttribute("aria-hidden", "false");
-    });
-
-    document.getElementById("cancel-bulk-btn").addEventListener("click", () => {
-      bulkModal.classList.remove("open");
-      bulkModal.setAttribute("aria-hidden", "true");
-    });
-
-    document.getElementById("save-bulk-btn").addEventListener("click", () => {
-      const lines = bulkTextarea.value
-        .split("\n")
-        .map((l) => l.trim())
-        .filter(Boolean);
-
-      state.items = lines.map((name, idx) => ({
-        id: `item-${Date.now()}-${idx}`,
-        name
-      }));
-      state.selectedItem = null;
-
-      bulkModal.classList.remove("open");
-      bulkModal.setAttribute("aria-hidden", "true");
-      saveState();
-      renderAll();
+      saveProgress();
     });
 
     document.getElementById("reset-scores-btn").addEventListener("click", () => {
       state.p1Score = 0;
       state.p2Score = 0;
       state.history = [];
-      saveState();
+      saveProgress();
       renderAll();
     });
 
     document.getElementById("reset-default-btn").addEventListener("click", () => {
-      state.items = DEFAULT_ITEMS.map((item) => ({ ...item }));
-      state.selectedItem = null;
       state.p1Score = 0;
       state.p2Score = 0;
       state.history = [];
-      saveState();
-      renderAll();
+      if (aredlCatalog.length > 0) {
+        state.items = aredlCatalog.map((d) => ({ ...d }));
+        state.selectedItem = null;
+        saveProgress();
+        renderAll();
+      } else {
+        fetchAredlDemons(true);
+      }
     });
 
-    loadState();
+    const hadSaved = loadSavedProgress();
+    if (!hadSaved) {
+      state.items = FALLBACK_ITEMS.map((d) => ({ ...d }));
+    }
     renderAll();
+    fetchAredlDemons(!hadSaved);
   </script>
 </body>
 </html>
