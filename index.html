@@ -509,7 +509,7 @@
     <section id="view-lobby" class="card" style="display:none;">
       <div class="lobby-top">
         <div>
-          <h2 style="margin:0;font-size:17px;font-weight:850;">Online Rooms (<span id="rooms-count">0</span>/10)</h2>
+          <h2 style="margin:0;font-size:17px;font-weight:850;">Rooms (<span id="rooms-count">0</span>/10)</h2>
           <div id="lobby-player-label" class="notice">Player: -</div>
         </div>
         <button id="open-create-room-btn" class="btn primary" type="button">Create Room</button>
@@ -589,7 +589,7 @@
     </section>
   </div>
 
-  <!-- Create Room Modal (Public vs Private) -->
+  <!-- Create Room Modal -->
   <div id="create-room-modal" class="modal-bg" aria-hidden="true">
     <div class="modal">
       <h2 style="margin:0;font-size:16px;font-weight:850;">Create Room</h2>
@@ -626,7 +626,7 @@
   <script>
     const DB_URL = "https://gd-rullete-default-rtdb.firebaseio.com";
     const MAX_ROOMS = 10;
-    const STORAGE_KEY = "gd_roulette_local_v3";
+    const STORAGE_KEY = "gd_roulette_local_v4";
     const AREDL_LEVELS_URL = "https://api.aredl.net/v2/api/aredl/levels";
 
     const FALLBACK_ITEMS = [
@@ -794,35 +794,35 @@
       } catch (_) {}
     }
 
-    async function fbGet(path) {
+    async function dbGet(path) {
       const res = await fetch(`${DB_URL}${path}.json`);
-      if (!res.ok) throw new Error(`Firebase GET ${res.status}`);
+      if (!res.ok) throw new Error(`GET ${res.status}`);
       return await res.json();
     }
 
-    async function fbPut(path, data) {
+    async function dbPut(path, data) {
       const res = await fetch(`${DB_URL}${path}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data)
       });
-      if (!res.ok) throw new Error(`Firebase PUT ${res.status}`);
+      if (!res.ok) throw new Error(`PUT ${res.status}`);
       return await res.json();
     }
 
-    async function fbPatch(path, data) {
+    async function dbPatch(path, data) {
       const res = await fetch(`${DB_URL}${path}.json`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data)
       });
-      if (!res.ok) throw new Error(`Firebase PATCH ${res.status}`);
+      if (!res.ok) throw new Error(`PATCH ${res.status}`);
       return await res.json();
     }
 
-    async function fbDelete(path) {
+    async function dbDelete(path) {
       const res = await fetch(`${DB_URL}${path}.json`, { method: "DELETE" });
-      if (!res.ok) throw new Error(`Firebase DELETE ${res.status}`);
+      if (!res.ok) throw new Error(`DELETE ${res.status}`);
     }
 
     function stopPolling() {
@@ -847,7 +847,7 @@
       if (nextView === "modes") sessionPillEl.textContent = "Mode Select";
       else if (nextView === "online-name") sessionPillEl.textContent = "Online • Name";
       else if (nextView === "lobby") {
-        sessionPillEl.textContent = "Online • Lobby";
+        sessionPillEl.textContent = "Online • Rooms";
         document.getElementById("lobby-player-label").textContent = `Player: ${onlinePlayerName}`;
         refreshLobby();
         lobbyPollTimer = setInterval(refreshLobby, 1500);
@@ -870,11 +870,11 @@
 
     async function refreshLobby() {
       try {
-        const data = await fbGet("/rooms");
+        const data = await dbGet("/rooms");
         roomsMap = (data && typeof data === "object") ? data : {};
         renderLobby();
       } catch (_) {
-        document.getElementById("lobby-notice").textContent = "Could not load rooms from Firebase.";
+        document.getElementById("lobby-notice").textContent = "Unable to load rooms right now.";
       }
     }
 
@@ -892,7 +892,7 @@
       if (alreadyCreator) {
         noticeEl.textContent = "You already created a room. Only 1 room per creator is allowed.";
       } else if (atMaxRooms) {
-        noticeEl.textContent = "Server limit reached: 10/10 rooms active.";
+        noticeEl.textContent = "Room limit reached: 10/10 rooms active.";
       } else {
         noticeEl.textContent = "Public rooms can be joined directly; private rooms require a password.";
       }
@@ -945,7 +945,7 @@
           delBtn.className = "btn danger";
           delBtn.textContent = "Delete";
           delBtn.addEventListener("click", async () => {
-            await fbDelete(`/rooms/${roomId}`);
+            await dbDelete(`/rooms/${roomId}`);
             refreshLobby();
           });
           actions.appendChild(delBtn);
@@ -980,7 +980,7 @@
 
     async function confirmCreateRoom() {
       createRoomError.textContent = "";
-      const freshRooms = await fbGet("/rooms");
+      const freshRooms = await dbGet("/rooms");
       roomsMap = (freshRooms && typeof freshRooms === "object") ? freshRooms : {};
       const currentCount = Object.values(roomsMap).filter(Boolean).length;
 
@@ -1021,7 +1021,7 @@
         history: []
       };
 
-      await fbPut(`/rooms/${roomId}`, initialRoom);
+      await dbPut(`/rooms/${roomId}`, initialRoom);
       closeCreateRoomModal();
       currentRoomId = roomId;
       currentRoomData = initialRoom;
@@ -1030,7 +1030,7 @@
     }
 
     async function attemptJoinRoom(roomId) {
-      const room = await fbGet(`/rooms/${roomId}`);
+      const room = await dbGet(`/rooms/${roomId}`);
       if (!room) {
         refreshLobby();
         return;
@@ -1059,7 +1059,7 @@
 
     async function completeJoinRoom(roomId, room) {
       if (room.hostId !== onlineUserId && room.guestId !== onlineUserId) {
-        await fbPatch(`/rooms/${roomId}`, {
+        await dbPatch(`/rooms/${roomId}`, {
           guestId: onlineUserId,
           guestName: onlinePlayerName
         });
@@ -1077,7 +1077,7 @@
 
     document.getElementById("confirm-join-password-btn").addEventListener("click", async () => {
       if (!pendingPrivateRoomId) return;
-      const room = await fbGet(`/rooms/${pendingPrivateRoomId}`);
+      const room = await dbGet(`/rooms/${pendingPrivateRoomId}`);
       if (!room) {
         joinPasswordError.textContent = "Room no longer exists.";
         return;
@@ -1096,7 +1096,7 @@
     async function refreshCurrentRoom() {
       if (!currentRoomId || viewMode !== "online-room") return;
       try {
-        const room = await fbGet(`/rooms/${currentRoomId}`);
+        const room = await dbGet(`/rooms/${currentRoomId}`);
         if (!room) {
           currentRoomId = null;
           currentRoomData = null;
@@ -1237,7 +1237,7 @@
         if (!currentRoomData || currentRoomData.hostId !== onlineUserId) return;
         const spinToken = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
         lastAnimatedSpinToken = spinToken;
-        await fbPatch(`/rooms/${currentRoomId}`, {
+        await dbPatch(`/rooms/${currentRoomId}`, {
           angle: endAngle,
           selectedItem: chosen,
           spinToken
@@ -1259,7 +1259,7 @@
 
       if (isOnlineRoom && currentRoomData) {
         const privTag = currentRoomData.privacy === "private" ? "Private" : "Public";
-        roomHeaderTitle.textContent = `${currentRoomData.roomName || "Online Room"} (${privTag})`;
+        roomHeaderTitle.textContent = `${currentRoomData.roomName || "Room"} (${privTag})`;
         roomPlayersLabel.textContent = currentRoomData.guestName
           ? `${currentRoomData.hostName} vs ${currentRoomData.guestName}`
           : "Waiting for 2nd player to join...";
@@ -1360,7 +1360,7 @@
       p2PctInput.value = "";
 
       if (viewMode === "online-room" && currentRoomId) {
-        await fbPatch(`/rooms/${currentRoomId}`, {
+        await dbPatch(`/rooms/${currentRoomId}`, {
           items: nextItems,
           selectedItem: null,
           p1Score,
@@ -1410,7 +1410,7 @@
 
     document.getElementById("leave-room-btn").addEventListener("click", async () => {
       if (currentRoomId && currentRoomData && currentRoomData.guestId === onlineUserId) {
-        await fbPatch(`/rooms/${currentRoomId}`, { guestId: null, guestName: null });
+        await dbPatch(`/rooms/${currentRoomId}`, { guestId: null, guestName: null });
       }
       currentRoomId = null;
       currentRoomData = null;
@@ -1419,7 +1419,7 @@
 
     deleteRoomBtn.addEventListener("click", async () => {
       if (!currentRoomId) return;
-      await fbDelete(`/rooms/${currentRoomId}`);
+      await dbDelete(`/rooms/${currentRoomId}`);
       currentRoomId = null;
       currentRoomData = null;
       showView("lobby");
@@ -1441,7 +1441,7 @@
 
     resetScoresBtn.addEventListener("click", async () => {
       if (viewMode === "online-room" && currentRoomId) {
-        await fbPatch(`/rooms/${currentRoomId}`, { p1Score: 0, p2Score: 0, history: [] });
+        await dbPatch(`/rooms/${currentRoomId}`, { p1Score: 0, p2Score: 0, history: [] });
         currentRoomData.p1Score = 0;
         currentRoomData.p2Score = 0;
         currentRoomData.history = [];
@@ -1458,7 +1458,7 @@
     resetDefaultBtn.addEventListener("click", async () => {
       const base = aredlCatalog.length > 0 ? aredlCatalog.map((d) => ({ ...d })) : FALLBACK_ITEMS.map((d) => ({ ...d }));
       if (viewMode === "online-room" && currentRoomId) {
-        await fbPatch(`/rooms/${currentRoomId}`, {
+        await dbPatch(`/rooms/${currentRoomId}`, {
           items: base,
           selectedItem: null,
           p1Score: 0,
