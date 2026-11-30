@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Versus Roulette — AREDL % Battle</title>
+  <title>GD Roulette</title>
   <style>
     :root {
       --bg: #070d19;
       --panel: #0d172a;
       --panel-alt: #13213c;
       --border: #1e335c;
-      --border-hi: #38bdf8;
+      --border-hi: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
       --p1: #38bdf8;
@@ -33,7 +33,7 @@
     }
 
     .app {
-      max-width: 820px;
+      max-width: 860px;
       margin: 0 auto;
       padding: 16px;
       display: flex;
@@ -121,11 +121,106 @@
       border-color: rgba(239, 68, 68, 0.45);
     }
 
+    .btn.red-solid {
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      font-weight: 850;
+    }
+
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 16px;
+      padding: 18px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .mode-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mode-box h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 850;
+    }
+
+    .mode-box p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .field {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .field:focus {
+      outline: none;
+      border-color: var(--border-hi);
+    }
+
+    .lobby-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .rooms-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .room-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+    }
+
+    .room-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .room-title {
+      font-size: 14px;
+      font-weight: 850;
+    }
+
+    .room-sub {
+      font-size: 12px;
+      color: var(--muted);
     }
 
     .wheel-stage {
@@ -133,6 +228,15 @@
       flex-direction: column;
       align-items: center;
       gap: 14px;
+    }
+
+    .wheel-heading {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+      text-align: center;
     }
 
     .wheel-wrap {
@@ -162,8 +266,8 @@
       width: 310px;
       height: 310px;
       border-radius: 50%;
-      border: 3px solid var(--border-hi);
-      background: #0a1222;
+      border: 3px solid #ef4444;
+      background: #1a0709;
       display: block;
     }
 
@@ -239,7 +343,7 @@
       font-weight: 850;
       padding: 3px 6px;
       border-radius: 7px;
-      width: 145px;
+      width: 155px;
     }
 
     .player-name-input:focus {
@@ -326,31 +430,118 @@
       font-size: 12.5px;
       font-weight: 700;
     }
+
+    .notice {
+      font-size: 12.5px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 14, 0.8);
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
   </style>
 </head>
 <body>
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <h1>Versus Roulette</h1>
+        <h1>GD Roulette</h1>
         <span id="aredl-status" class="status-pill">Loading AREDL...</span>
+        <span id="session-pill" class="status-pill">Mode Select</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button id="reset-scores-btn" class="btn" type="button">Reset Scores</button>
-        <button id="reset-default-btn" class="btn danger" type="button">Reset Default</button>
+        <button id="home-btn" class="btn" type="button">Modes</button>
+        <button id="reset-scores-btn" class="btn" type="button" style="display:none;">Reset Scores</button>
+        <button id="reset-default-btn" class="btn danger" type="button" style="display:none;">Reset Default</button>
       </div>
     </header>
 
-    <section class="card">
+    <section id="view-modes" class="card">
+      <h2 style="margin:0 0 6px;font-size:17px;font-weight:850;">Choose Mode</h2>
+      <div class="mode-grid">
+        <div class="mode-box">
+          <h2>Play Local</h2>
+          <p>Enter both player names and play side by side on the same screen with the single wheel.</p>
+          <button id="go-local-btn" class="btn primary" type="button">Play Local</button>
+        </div>
+
+        <div class="mode-box">
+          <h2>Play Online</h2>
+          <p>Enter your name first, join or create a public or private room (up to 10 rooms max), and spin live.</p>
+          <button id="go-online-name-btn" class="btn ok" type="button">Play Online</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-online-name" class="card" style="display:none;">
+      <h2 style="margin:0 0 10px;font-size:17px;font-weight:850;">Enter Your Player Name</h2>
+      <form id="online-name-form" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input id="online-name-input" class="field" type="text" maxlength="24" placeholder="Your name..." style="flex:1;min-width:200px;" required />
+        <button class="btn ok" type="submit">Continue to Rooms</button>
+      </form>
+      <div id="name-error" class="notice" style="color:#fca5a5;margin-top:6px;"></div>
+    </section>
+
+    <section id="view-lobby" class="card" style="display:none;">
+      <div class="lobby-top">
+        <div>
+          <h2 style="margin:0;font-size:17px;font-weight:850;">Online Rooms (<span id="rooms-count">0</span>/10)</h2>
+          <div id="lobby-player-label" class="notice">Player: -</div>
+        </div>
+        <button id="open-create-room-btn" class="btn primary" type="button">Create Room</button>
+      </div>
+      <div id="lobby-notice" class="notice" style="margin-bottom:10px;"></div>
+      <div id="rooms-list" class="rooms-list"></div>
+    </section>
+
+    <section id="view-wheel" class="card" style="display:none;">
+      <div id="online-room-bar" style="display:none;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+        <div>
+          <strong id="room-header-title">Room</strong>
+          <span id="room-players-label" class="notice" style="margin-left:8px;"></span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="leave-room-btn" class="btn" type="button">Leave Room</button>
+          <button id="delete-room-btn" class="btn danger" type="button" style="display:none;">Delete Room</button>
+        </div>
+      </div>
+
       <div class="wheel-stage">
+        <h2 class="wheel-heading">GD Roulette</h2>
+
         <div class="wheel-wrap">
           <div class="wheel-pointer"></div>
           <canvas id="wheel-canvas" class="wheel-canvas" width="310" height="310"></canvas>
         </div>
 
-        <button id="spin-btn" class="btn primary" type="button" style="font-size:15px;padding:11px 24px;">
+        <button id="spin-btn" class="btn red-solid" type="button" style="font-size:15px;padding:11px 24px;">
           Spin Level for Both
         </button>
+        <div id="spin-hint" class="notice"></div>
 
         <div class="selected-level-box">
           <div class="selected-level-label">Selected Extreme Demon for Both Players</div>
@@ -398,8 +589,44 @@
     </section>
   </div>
 
+  <!-- Create Room Modal (Public vs Private) -->
+  <div id="create-room-modal" class="modal-bg" aria-hidden="true">
+    <div class="modal">
+      <h2 style="margin:0;font-size:16px;font-weight:850;">Create Room</h2>
+      <input id="modal-room-name" class="field" type="text" maxlength="30" placeholder="Room name..." />
+      <select id="modal-room-privacy" class="field">
+        <option value="public">Public</option>
+        <option value="private">Private</option>
+      </select>
+      <div id="modal-password-wrap" style="display:none;">
+        <input id="modal-room-password" class="field" type="password" maxlength="32" placeholder="Room password..." />
+      </div>
+      <div id="create-room-error" class="notice" style="color:#fca5a5;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button id="cancel-create-room-btn" class="btn" type="button">Cancel</button>
+        <button id="confirm-create-room-btn" class="btn primary" type="button">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Join Private Room Password Modal -->
+  <div id="join-password-modal" class="modal-bg" aria-hidden="true">
+    <div class="modal">
+      <h2 style="margin:0;font-size:16px;font-weight:850;">Private Room Password</h2>
+      <div id="join-password-room-label" class="notice"></div>
+      <input id="join-password-input" class="field" type="password" maxlength="32" placeholder="Enter password..." />
+      <div id="join-password-error" class="notice" style="color:#fca5a5;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button id="cancel-join-password-btn" class="btn" type="button">Cancel</button>
+        <button id="confirm-join-password-btn" class="btn ok" type="button">Join Room</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = "versus_roulette_aredl_v1";
+    const DB_URL = "https://gd-rullete-default-rtdb.firebaseio.com";
+    const MAX_ROOMS = 10;
+    const STORAGE_KEY = "gd_roulette_local_v3";
     const AREDL_LEVELS_URL = "https://api.aredl.net/v2/api/aredl/levels";
 
     const FALLBACK_ITEMS = [
@@ -411,14 +638,26 @@
       { id: "f6", name: "#6 • Cataclysm" }
     ];
 
-    const SLICE_COLORS = [
-      "#1d4ed8", "#0f766e", "#b45309", "#6d28d9",
-      "#be123c", "#0369a1", "#15803d", "#4338ca"
+    const RED_SLICE_COLORS = [
+      "#dc2626", "#b91c1c", "#ef4444", "#991b1b",
+      "#e11d48", "#be123c"
     ];
 
     let aredlCatalog = [];
+    let viewMode = "modes";
 
-    let state = {
+    let onlineUserId = sessionStorage.getItem("gdr_uid") || ("u_" + Math.random().toString(36).slice(2, 10));
+    sessionStorage.setItem("gdr_uid", onlineUserId);
+    let onlinePlayerName = "";
+    let currentRoomId = null;
+    let currentRoomData = null;
+    let pendingPrivateRoomId = null;
+    let roomsMap = {};
+    let lobbyPollTimer = null;
+    let roomPollTimer = null;
+    let lastAnimatedSpinToken = null;
+
+    let localState = {
       items: [],
       selectedItem: null,
       angle: 0,
@@ -431,11 +670,26 @@
     };
 
     const aredlStatusEl = document.getElementById("aredl-status");
+    const sessionPillEl = document.getElementById("session-pill");
+
+    const viewModes = document.getElementById("view-modes");
+    const viewOnlineName = document.getElementById("view-online-name");
+    const viewLobby = document.getElementById("view-lobby");
+    const viewWheel = document.getElementById("view-wheel");
+
+    const resetScoresBtn = document.getElementById("reset-scores-btn");
+    const resetDefaultBtn = document.getElementById("reset-default-btn");
+    const onlineRoomBar = document.getElementById("online-room-bar");
+    const roomHeaderTitle = document.getElementById("room-header-title");
+    const roomPlayersLabel = document.getElementById("room-players-label");
+    const deleteRoomBtn = document.getElementById("delete-room-btn");
+
     const canvas = document.getElementById("wheel-canvas");
     const ctx = canvas.getContext("2d");
-
     const spinBtn = document.getElementById("spin-btn");
+    const spinHintEl = document.getElementById("spin-hint");
     const selectedLevelNameEl = document.getElementById("selected-level-name");
+
     const p1NameInput = document.getElementById("p1-name");
     const p2NameInput = document.getElementById("p2-name");
     const p1ScoreEl = document.getElementById("p1-score");
@@ -446,37 +700,17 @@
     const finishRoundBtn = document.getElementById("finish-round-btn");
     const historyListEl = document.getElementById("history-list");
 
-    function loadSavedProgress() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (typeof parsed.p1Name === "string") state.p1Name = parsed.p1Name;
-          if (typeof parsed.p2Name === "string") state.p2Name = parsed.p2Name;
-          if (typeof parsed.p1Score === "number") state.p1Score = parsed.p1Score;
-          if (typeof parsed.p2Score === "number") state.p2Score = parsed.p2Score;
-          if (Array.isArray(parsed.history)) state.history = parsed.history;
-          if (Array.isArray(parsed.items) && parsed.items.length > 0) {
-            state.items = parsed.items;
-            return true;
-          }
-        }
-      } catch (_) {}
-      return false;
-    }
+    const createRoomModal = document.getElementById("create-room-modal");
+    const modalRoomName = document.getElementById("modal-room-name");
+    const modalRoomPrivacy = document.getElementById("modal-room-privacy");
+    const modalPasswordWrap = document.getElementById("modal-password-wrap");
+    const modalRoomPassword = document.getElementById("modal-room-password");
+    const createRoomError = document.getElementById("create-room-error");
 
-    function saveProgress() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          items: state.items,
-          p1Name: state.p1Name,
-          p2Name: state.p2Name,
-          p1Score: state.p1Score,
-          p2Score: state.p2Score,
-          history: state.history
-        }));
-      } catch (_) {}
-    }
+    const joinPasswordModal = document.getElementById("join-password-modal");
+    const joinPasswordRoomLabel = document.getElementById("join-password-room-label");
+    const joinPasswordInput = document.getElementById("join-password-input");
+    const joinPasswordError = document.getElementById("join-password-error");
 
     function extractAredlLevels(data) {
       const list = Array.isArray(data)
@@ -493,46 +727,450 @@
           if (!name) return null;
           const pos = lvl?.position ?? lvl?.rank ?? (idx + 1);
           const id = String(lvl?.id ?? lvl?.level_id ?? `aredl-${idx + 1}`);
-          return {
-            id,
-            name: `#${pos} • ${name}`
-          };
+          return { id, name: `#${pos} • ${name}` };
         })
         .filter(Boolean);
     }
 
-    async function fetchAredlDemons(forceResetList = false) {
+    async function fetchAredlDemons(forceResetLocal = false) {
       aredlStatusEl.textContent = "Loading AREDL...";
       try {
         const res = await fetch(AREDL_LEVELS_URL, { headers: { Accept: "application/json" } });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         const demons = extractAredlLevels(json);
-
         if (demons.length > 0) {
           aredlCatalog = demons;
           aredlStatusEl.textContent = `AREDL • ${demons.length} Extremes`;
-          if (forceResetList || state.items.length === 0) {
-            state.items = demons.map((d) => ({ ...d }));
-            state.selectedItem = null;
-            saveProgress();
+          if (forceResetLocal || localState.items.length === 0) {
+            localState.items = demons.map((d) => ({ ...d }));
+            localState.selectedItem = null;
+            saveLocalState();
           }
-          renderAll();
+          renderActiveView();
           return;
         }
         throw new Error("Empty AREDL list");
       } catch (_) {
         aredlStatusEl.textContent = "AREDL Offline • Fallback";
-        if (forceResetList || state.items.length === 0) {
-          state.items = FALLBACK_ITEMS.map((d) => ({ ...d }));
-          state.selectedItem = null;
-          saveProgress();
+        if (forceResetLocal || localState.items.length === 0) {
+          localState.items = FALLBACK_ITEMS.map((d) => ({ ...d }));
+          localState.selectedItem = null;
+          saveLocalState();
         }
-        renderAll();
+        renderActiveView();
       }
     }
 
-    function drawWheel() {
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (typeof p.p1Name === "string") localState.p1Name = p.p1Name;
+          if (typeof p.p2Name === "string") localState.p2Name = p.p2Name;
+          if (typeof p.p1Score === "number") localState.p1Score = p.p1Score;
+          if (typeof p.p2Score === "number") localState.p2Score = p.p2Score;
+          if (Array.isArray(p.history)) localState.history = p.history;
+          if (Array.isArray(p.items) && p.items.length > 0) {
+            localState.items = p.items;
+            return true;
+          }
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          items: localState.items,
+          p1Name: localState.p1Name,
+          p2Name: localState.p2Name,
+          p1Score: localState.p1Score,
+          p2Score: localState.p2Score,
+          history: localState.history
+        }));
+      } catch (_) {}
+    }
+
+    async function fbGet(path) {
+      const res = await fetch(`${DB_URL}${path}.json`);
+      if (!res.ok) throw new Error(`Firebase GET ${res.status}`);
+      return await res.json();
+    }
+
+    async function fbPut(path, data) {
+      const res = await fetch(`${DB_URL}${path}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error(`Firebase PUT ${res.status}`);
+      return await res.json();
+    }
+
+    async function fbPatch(path, data) {
+      const res = await fetch(`${DB_URL}${path}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error(`Firebase PATCH ${res.status}`);
+      return await res.json();
+    }
+
+    async function fbDelete(path) {
+      const res = await fetch(`${DB_URL}${path}.json`, { method: "DELETE" });
+      if (!res.ok) throw new Error(`Firebase DELETE ${res.status}`);
+    }
+
+    function stopPolling() {
+      if (lobbyPollTimer) { clearInterval(lobbyPollTimer); lobbyPollTimer = null; }
+      if (roomPollTimer) { clearInterval(roomPollTimer); roomPollTimer = null; }
+    }
+
+    function showView(nextView) {
+      viewMode = nextView;
+      stopPolling();
+
+      viewModes.style.display = nextView === "modes" ? "block" : "none";
+      viewOnlineName.style.display = nextView === "online-name" ? "block" : "none";
+      viewLobby.style.display = nextView === "lobby" ? "block" : "none";
+      viewWheel.style.display = (nextView === "local" || nextView === "online-room") ? "block" : "none";
+
+      const inWheel = nextView === "local" || nextView === "online-room";
+      resetScoresBtn.style.display = inWheel ? "inline-block" : "none";
+      resetDefaultBtn.style.display = inWheel ? "inline-block" : "none";
+      onlineRoomBar.style.display = nextView === "online-room" ? "flex" : "none";
+
+      if (nextView === "modes") sessionPillEl.textContent = "Mode Select";
+      else if (nextView === "online-name") sessionPillEl.textContent = "Online • Name";
+      else if (nextView === "lobby") {
+        sessionPillEl.textContent = "Online • Lobby";
+        document.getElementById("lobby-player-label").textContent = `Player: ${onlinePlayerName}`;
+        refreshLobby();
+        lobbyPollTimer = setInterval(refreshLobby, 1500);
+      } else if (nextView === "local") {
+        sessionPillEl.textContent = "Local Mode";
+        currentRoomId = null;
+        currentRoomData = null;
+      } else if (nextView === "online-room") {
+        sessionPillEl.textContent = "Online • Room";
+        refreshCurrentRoom();
+        roomPollTimer = setInterval(refreshCurrentRoom, 900);
+      }
+
+      renderActiveView();
+    }
+
+    function userAlreadyHasRoom() {
+      return Object.values(roomsMap || {}).some((r) => r && r.hostId === onlineUserId);
+    }
+
+    async function refreshLobby() {
+      try {
+        const data = await fbGet("/rooms");
+        roomsMap = (data && typeof data === "object") ? data : {};
+        renderLobby();
+      } catch (_) {
+        document.getElementById("lobby-notice").textContent = "Could not load rooms from Firebase.";
+      }
+    }
+
+    function renderLobby() {
+      const entries = Object.entries(roomsMap || {}).filter(([, r]) => Boolean(r));
+      document.getElementById("rooms-count").textContent = String(entries.length);
+      const listEl = document.getElementById("rooms-list");
+      const noticeEl = document.getElementById("lobby-notice");
+      const openCreateBtn = document.getElementById("open-create-room-btn");
+
+      const alreadyCreator = userAlreadyHasRoom();
+      const atMaxRooms = entries.length >= MAX_ROOMS;
+
+      openCreateBtn.disabled = alreadyCreator || atMaxRooms;
+      if (alreadyCreator) {
+        noticeEl.textContent = "You already created a room. Only 1 room per creator is allowed.";
+      } else if (atMaxRooms) {
+        noticeEl.textContent = "Server limit reached: 10/10 rooms active.";
+      } else {
+        noticeEl.textContent = "Public rooms can be joined directly; private rooms require a password.";
+      }
+
+      listEl.innerHTML = "";
+      if (entries.length === 0) {
+        listEl.innerHTML = `<div class="notice">No active rooms right now. Create one!</div>`;
+        return;
+      }
+
+      entries.forEach(([roomId, room]) => {
+        const row = document.createElement("div");
+        row.className = "room-row";
+
+        const meta = document.createElement("div");
+        meta.className = "room-meta";
+
+        const isPrivate = room.privacy === "private";
+        const title = document.createElement("div");
+        title.className = "room-title";
+        title.textContent = `${room.roomName || `Room ${roomId}`} [${isPrivate ? "Private" : "Public"}]`;
+
+        const hasGuest = Boolean(room.guestId);
+        const sub = document.createElement("div");
+        sub.className = "room-sub";
+        sub.textContent = `Host: ${room.hostName || "Host"} • ${hasGuest ? `Guest: ${room.guestName || "Guest"} (Full)` : "Waiting for 2nd player (Open)"}`;
+
+        meta.append(title, sub);
+
+        const actions = document.createElement("div");
+        actions.style.display = "flex";
+        actions.style.gap = "8px";
+
+        const isHost = room.hostId === onlineUserId;
+        const isGuest = room.guestId === onlineUserId;
+        const canJoin = isHost || isGuest || !hasGuest;
+
+        const joinBtn = document.createElement("button");
+        joinBtn.type = "button";
+        joinBtn.className = "btn primary";
+        joinBtn.textContent = isHost || isGuest ? "Rejoin" : (hasGuest ? "Full" : "Join");
+        joinBtn.disabled = !canJoin;
+        joinBtn.addEventListener("click", () => attemptJoinRoom(roomId));
+
+        actions.appendChild(joinBtn);
+
+        if (isHost) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn danger";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", async () => {
+            await fbDelete(`/rooms/${roomId}`);
+            refreshLobby();
+          });
+          actions.appendChild(delBtn);
+        }
+
+        row.append(meta, actions);
+        listEl.appendChild(row);
+      });
+    }
+
+    function openCreateRoomModal() {
+      createRoomError.textContent = "";
+      modalRoomName.value = "";
+      modalRoomPrivacy.value = "public";
+      modalPasswordWrap.style.display = "none";
+      modalRoomPassword.value = "";
+      createRoomModal.classList.add("open");
+      createRoomModal.setAttribute("aria-hidden", "false");
+      modalRoomName.focus();
+    }
+
+    function closeCreateRoomModal() {
+      createRoomModal.classList.remove("open");
+      createRoomModal.setAttribute("aria-hidden", "true");
+    }
+
+    modalRoomPrivacy.addEventListener("change", () => {
+      const isPrivate = modalRoomPrivacy.value === "private";
+      modalPasswordWrap.style.display = isPrivate ? "block" : "none";
+      if (isPrivate) modalRoomPassword.focus();
+    });
+
+    async function confirmCreateRoom() {
+      createRoomError.textContent = "";
+      const freshRooms = await fbGet("/rooms");
+      roomsMap = (freshRooms && typeof freshRooms === "object") ? freshRooms : {};
+      const currentCount = Object.values(roomsMap).filter(Boolean).length;
+
+      if (userAlreadyHasRoom()) {
+        createRoomError.textContent = "You already have an active room.";
+        return;
+      }
+      if (currentCount >= MAX_ROOMS) {
+        createRoomError.textContent = "Maximum of 10 rooms reached.";
+        return;
+      }
+
+      const privacy = modalRoomPrivacy.value === "private" ? "private" : "public";
+      const password = modalRoomPassword.value;
+      if (privacy === "private" && !password.trim()) {
+        createRoomError.textContent = "Please enter a password for a private room.";
+        return;
+      }
+
+      const roomName = modalRoomName.value.trim() || `${onlinePlayerName}'s Room`;
+      const baseItems = aredlCatalog.length > 0 ? aredlCatalog : FALLBACK_ITEMS;
+      const roomId = "room_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+
+      const initialRoom = {
+        roomName,
+        privacy,
+        password: privacy === "private" ? password : null,
+        hostId: onlineUserId,
+        hostName: onlinePlayerName,
+        guestId: null,
+        guestName: null,
+        items: baseItems.map((d) => ({ ...d })),
+        selectedItem: null,
+        angle: 0,
+        spinToken: null,
+        p1Score: 0,
+        p2Score: 0,
+        history: []
+      };
+
+      await fbPut(`/rooms/${roomId}`, initialRoom);
+      closeCreateRoomModal();
+      currentRoomId = roomId;
+      currentRoomData = initialRoom;
+      lastAnimatedSpinToken = null;
+      showView("online-room");
+    }
+
+    async function attemptJoinRoom(roomId) {
+      const room = await fbGet(`/rooms/${roomId}`);
+      if (!room) {
+        refreshLobby();
+        return;
+      }
+
+      const isMember = room.hostId === onlineUserId || room.guestId === onlineUserId;
+      if (!isMember && room.guestId) {
+        document.getElementById("lobby-notice").textContent = "That room already has 2 players.";
+        refreshLobby();
+        return;
+      }
+
+      if (!isMember && room.privacy === "private") {
+        pendingPrivateRoomId = roomId;
+        joinPasswordRoomLabel.textContent = `Room: ${room.roomName || roomId}`;
+        joinPasswordInput.value = "";
+        joinPasswordError.textContent = "";
+        joinPasswordModal.classList.add("open");
+        joinPasswordModal.setAttribute("aria-hidden", "false");
+        joinPasswordInput.focus();
+        return;
+      }
+
+      await completeJoinRoom(roomId, room);
+    }
+
+    async function completeJoinRoom(roomId, room) {
+      if (room.hostId !== onlineUserId && room.guestId !== onlineUserId) {
+        await fbPatch(`/rooms/${roomId}`, {
+          guestId: onlineUserId,
+          guestName: onlinePlayerName
+        });
+      }
+      currentRoomId = roomId;
+      lastAnimatedSpinToken = room.spinToken || null;
+      showView("online-room");
+    }
+
+    document.getElementById("cancel-join-password-btn").addEventListener("click", () => {
+      pendingPrivateRoomId = null;
+      joinPasswordModal.classList.remove("open");
+      joinPasswordModal.setAttribute("aria-hidden", "true");
+    });
+
+    document.getElementById("confirm-join-password-btn").addEventListener("click", async () => {
+      if (!pendingPrivateRoomId) return;
+      const room = await fbGet(`/rooms/${pendingPrivateRoomId}`);
+      if (!room) {
+        joinPasswordError.textContent = "Room no longer exists.";
+        return;
+      }
+      if (joinPasswordInput.value !== (room.password || "")) {
+        joinPasswordError.textContent = "Incorrect password.";
+        return;
+      }
+      const targetId = pendingPrivateRoomId;
+      pendingPrivateRoomId = null;
+      joinPasswordModal.classList.remove("open");
+      joinPasswordModal.setAttribute("aria-hidden", "true");
+      await completeJoinRoom(targetId, room);
+    });
+
+    async function refreshCurrentRoom() {
+      if (!currentRoomId || viewMode !== "online-room") return;
+      try {
+        const room = await fbGet(`/rooms/${currentRoomId}`);
+        if (!room) {
+          currentRoomId = null;
+          currentRoomData = null;
+          showView("lobby");
+          return;
+        }
+
+        currentRoomData = room;
+
+        if (room.spinToken && room.spinToken !== lastAnimatedSpinToken) {
+          lastAnimatedSpinToken = room.spinToken;
+          animateWheelToAngle(room.angle || 0, room.selectedItem || null);
+        }
+
+        renderActiveView();
+      } catch (_) {}
+    }
+
+    function getActiveSessionState() {
+      if (viewMode === "online-room" && currentRoomData) {
+        const items = Array.isArray(currentRoomData.items) ? currentRoomData.items : [];
+        const history = Array.isArray(currentRoomData.history) ? currentRoomData.history : [];
+        return {
+          items,
+          selectedItem: currentRoomData.selectedItem || null,
+          angle: Number(currentRoomData.angle || 0),
+          spinning: Boolean(localSpinAnim.active),
+          p1Name: currentRoomData.hostName || "Host",
+          p2Name: currentRoomData.guestName || "Waiting...",
+          p1Score: Number(currentRoomData.p1Score || 0),
+          p2Score: Number(currentRoomData.p2Score || 0),
+          history
+        };
+      }
+      return localState;
+    }
+
+    let localSpinAnim = { active: false, targetItem: null };
+
+    function animateWheelToAngle(targetAngle, targetItem) {
+      const startAngle = localState.angle;
+      const delta = targetAngle - startAngle;
+      const duration = 1200;
+      const startTime = performance.now();
+
+      localSpinAnim.active = true;
+      localSpinAnim.targetItem = targetItem;
+      selectedLevelNameEl.textContent = "Spinning...";
+      updateControls();
+
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        localState.angle = startAngle + delta * ease;
+        drawWheel(localState.angle, getActiveSessionState().items);
+
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          localState.angle = targetAngle;
+          localSpinAnim.active = false;
+          if (viewMode === "local") {
+            localState.selectedItem = targetItem;
+          }
+          p1PctInput.value = "";
+          p2PctInput.value = "";
+          renderActiveView();
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    function drawWheel(angle, items) {
       const w = canvas.width;
       const h = canvas.height;
       const cx = w / 2;
@@ -541,128 +1179,124 @@
 
       ctx.clearRect(0, 0, w, h);
 
-      const count = state.items.length;
+      const count = items.length;
       if (count === 0) {
-        ctx.fillStyle = "#13213c";
+        ctx.fillStyle = "#450a0a";
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "bold 14px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("No Levels Left", cx, cy);
         return;
       }
 
       const arc = (Math.PI * 2) / count;
-      const showLabels = count <= 48;
 
       for (let i = 0; i < count; i++) {
-        const start = state.angle + i * arc;
+        const start = angle + i * arc;
         const end = start + arc;
 
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.arc(cx, cy, r, start, end);
         ctx.closePath();
-        ctx.fillStyle = SLICE_COLORS[i % SLICE_COLORS.length];
+        ctx.fillStyle = RED_SLICE_COLORS[i % RED_SLICE_COLORS.length];
         ctx.fill();
 
-        if (count <= 120) {
-          ctx.strokeStyle = "#070d19";
-          ctx.lineWidth = count > 40 ? 0.6 : 2;
+        if (count <= 140) {
+          ctx.strokeStyle = "#450a0a";
+          ctx.lineWidth = count > 45 ? 0.6 : 1.5;
           ctx.stroke();
-        }
-
-        if (showLabels) {
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(start + arc / 2);
-          ctx.textAlign = "right";
-          ctx.textBaseline = "middle";
-          ctx.fillStyle = "#ffffff";
-          ctx.font = count > 20 ? "bold 9px system-ui, sans-serif" : "bold 12px system-ui, sans-serif";
-
-          const label = state.items[i].name;
-          const maxLen = count > 20 ? 12 : 18;
-          const shortLabel = label.length > maxLen ? label.slice(0, maxLen - 1) + "…" : label;
-          ctx.fillText(shortLabel, r - 12, 0);
-          ctx.restore();
         }
       }
 
       ctx.beginPath();
       ctx.arc(cx, cy, 18, 0, Math.PI * 2);
-      ctx.fillStyle = "#070d19";
+      ctx.fillStyle = "#1a0709";
       ctx.fill();
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = "#38bdf8";
+      ctx.strokeStyle = "#ffffff";
       ctx.stroke();
     }
 
-    function spinWheel() {
-      const count = state.items.length;
-      if (count === 0 || state.spinning) return;
+    async function handleSpinClick() {
+      const s = getActiveSessionState();
+      if (s.items.length === 0 || localSpinAnim.active) return;
 
-      const targetIdx = Math.floor(Math.random() * count);
-      const arc = (Math.PI * 2) / count;
+      const targetIdx = Math.floor(Math.random() * s.items.length);
+      const chosen = s.items[targetIdx];
+      const arc = (Math.PI * 2) / s.items.length;
       const jitter = (Math.random() - 0.5) * arc * 0.65;
       const targetSliceCenter = targetIdx * arc + arc / 2 + jitter;
       const desiredMod = (-Math.PI / 2 - targetSliceCenter) % (Math.PI * 2);
 
-      const startAngle = state.angle;
-      const currentMod = startAngle % (Math.PI * 2);
+      const currentMod = localState.angle % (Math.PI * 2);
       let delta = desiredMod - currentMod;
       if (delta <= 0) delta += Math.PI * 2;
-      const totalRotation = delta + (4 + Math.floor(Math.random() * 2)) * Math.PI * 2;
+      const endAngle = localState.angle + delta + (4 + Math.floor(Math.random() * 2)) * Math.PI * 2;
 
-      const duration = 1200;
-      const startTime = performance.now();
-
-      state.spinning = true;
-      selectedLevelNameEl.textContent = "Spinning...";
-      updateControls();
-
-      function step(now) {
-        const t = Math.min(1, (now - startTime) / duration);
-        const ease = 1 - Math.pow(1 - t, 3);
-        state.angle = startAngle + totalRotation * ease;
-        drawWheel();
-
-        if (t < 1) {
-          requestAnimationFrame(step);
-        } else {
-          state.spinning = false;
-          state.selectedItem = state.items[targetIdx] || null;
-          p1PctInput.value = "";
-          p2PctInput.value = "";
-          renderAll();
-        }
+      if (viewMode === "online-room") {
+        if (!currentRoomData || currentRoomData.hostId !== onlineUserId) return;
+        const spinToken = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        lastAnimatedSpinToken = spinToken;
+        await fbPatch(`/rooms/${currentRoomId}`, {
+          angle: endAngle,
+          selectedItem: chosen,
+          spinToken
+        });
+        currentRoomData.angle = endAngle;
+        currentRoomData.selectedItem = chosen;
+        currentRoomData.spinToken = spinToken;
+        animateWheelToAngle(endAngle, chosen);
+        return;
       }
 
-      requestAnimationFrame(step);
+      animateWheelToAngle(endAngle, chosen);
     }
 
     function updateControls() {
-      spinBtn.disabled = state.items.length === 0 || state.spinning;
-      finishRoundBtn.disabled = !state.selectedItem || state.spinning;
+      const s = getActiveSessionState();
+      const isOnlineRoom = viewMode === "online-room";
+      const isHost = isOnlineRoom && currentRoomData && currentRoomData.hostId === onlineUserId;
 
-      if (!state.spinning) {
-        selectedLevelNameEl.textContent = state.selectedItem
-          ? state.selectedItem.name
+      if (isOnlineRoom && currentRoomData) {
+        const privTag = currentRoomData.privacy === "private" ? "Private" : "Public";
+        roomHeaderTitle.textContent = `${currentRoomData.roomName || "Online Room"} (${privTag})`;
+        roomPlayersLabel.textContent = currentRoomData.guestName
+          ? `${currentRoomData.hostName} vs ${currentRoomData.guestName}`
+          : "Waiting for 2nd player to join...";
+        deleteRoomBtn.style.display = isHost ? "inline-block" : "none";
+      }
+
+      if (!isOnlineRoom) {
+        spinBtn.disabled = s.items.length === 0 || localSpinAnim.active;
+        spinHintEl.textContent = "";
+      } else {
+        spinBtn.disabled = !isHost || s.items.length === 0 || localSpinAnim.active;
+        spinHintEl.textContent = isHost
+          ? "You are Host: spin the wheel to sync the level for both players."
+          : "Waiting for the room host to spin the wheel...";
+      }
+
+      finishRoundBtn.disabled = !s.selectedItem || localSpinAnim.active;
+
+      if (!localSpinAnim.active) {
+        selectedLevelNameEl.textContent = s.selectedItem
+          ? s.selectedItem.name
           : "Spin the wheel to pick a level";
       }
 
-      p1NameInput.value = state.p1Name;
-      p2NameInput.value = state.p2Name;
-      p1ScoreEl.textContent = `${state.p1Score} pts`;
-      p2ScoreEl.textContent = `${state.p2Score} pts`;
+      p1NameInput.value = s.p1Name;
+      p2NameInput.value = s.p2Name;
+      p1NameInput.readOnly = isOnlineRoom;
+      p2NameInput.readOnly = isOnlineRoom;
+
+      p1ScoreEl.textContent = `${s.p1Score} pts`;
+      p2ScoreEl.textContent = `${s.p2Score} pts`;
     }
 
     function renderHistory() {
+      const s = getActiveSessionState();
       historyListEl.innerHTML = "";
-      state.history.forEach((entry) => {
+      (s.history || []).forEach((entry) => {
         const row = document.createElement("div");
         row.className = "history-item";
         row.innerHTML = `
@@ -674,10 +1308,13 @@
       });
     }
 
-    function renderAll() {
-      drawWheel();
-      renderHistory();
-      updateControls();
+    function renderActiveView() {
+      if (viewMode === "local" || viewMode === "online-room") {
+        const s = getActiveSessionState();
+        drawWheel(localSpinAnim.active ? localState.angle : s.angle, s.items);
+        renderHistory();
+        updateControls();
+      }
     }
 
     function clampPct(raw) {
@@ -686,82 +1323,170 @@
       return Math.max(0, Math.min(100, Math.round(n)));
     }
 
-    finishRoundBtn.addEventListener("click", () => {
-      if (!state.selectedItem || state.spinning) return;
+    finishRoundBtn.addEventListener("click", async () => {
+      const s = getActiveSessionState();
+      if (!s.selectedItem || localSpinAnim.active) return;
 
       const p1Pct = clampPct(p1PctInput.value);
       const p2Pct = clampPct(p2PctInput.value);
 
+      let p1Score = s.p1Score;
+      let p2Score = s.p2Score;
       let resultText = "Tie (0 pts)";
+
       if (p1Pct > p2Pct) {
-        state.p1Score += 1;
-        resultText = `${state.p1Name} +1 pt`;
+        p1Score += 1;
+        resultText = `${s.p1Name} +1 pt`;
       } else if (p2Pct > p1Pct) {
-        state.p2Score += 1;
-        resultText = `${state.p2Name} +1 pt`;
+        p2Score += 1;
+        resultText = `${s.p2Name} +1 pt`;
       }
 
-      state.history.unshift({
-        level: state.selectedItem.name,
-        p1Name: state.p1Name,
-        p2Name: state.p2Name,
+      const newEntry = {
+        level: s.selectedItem.name,
+        p1Name: s.p1Name,
+        p2Name: s.p2Name,
         p1Pct,
         p2Pct,
         resultText
-      });
+      };
 
-      if (removePlayedChk.checked) {
-        state.items = state.items.filter((x) => x.id !== state.selectedItem.id);
-      }
+      const nextHistory = [newEntry, ...(s.history || [])];
+      const nextItems = removePlayedChk.checked
+        ? s.items.filter((x) => x.id !== s.selectedItem.id)
+        : s.items;
 
-      state.selectedItem = null;
       p1PctInput.value = "";
       p2PctInput.value = "";
 
-      saveProgress();
-      renderAll();
+      if (viewMode === "online-room" && currentRoomId) {
+        await fbPatch(`/rooms/${currentRoomId}`, {
+          items: nextItems,
+          selectedItem: null,
+          p1Score,
+          p2Score,
+          history: nextHistory
+        });
+        currentRoomData.items = nextItems;
+        currentRoomData.selectedItem = null;
+        currentRoomData.p1Score = p1Score;
+        currentRoomData.p2Score = p2Score;
+        currentRoomData.history = nextHistory;
+        renderActiveView();
+        return;
+      }
+
+      localState.items = nextItems;
+      localState.selectedItem = null;
+      localState.p1Score = p1Score;
+      localState.p2Score = p2Score;
+      localState.history = nextHistory;
+      saveLocalState();
+      renderActiveView();
     });
 
-    spinBtn.addEventListener("click", spinWheel);
+    document.getElementById("home-btn").addEventListener("click", () => showView("modes"));
+    document.getElementById("go-local-btn").addEventListener("click", () => showView("local"));
+
+    document.getElementById("go-online-name-btn").addEventListener("click", () => {
+      document.getElementById("name-error").textContent = "";
+      showView("online-name");
+    });
+
+    document.getElementById("online-name-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = document.getElementById("online-name-input").value.trim();
+      if (!val) {
+        document.getElementById("name-error").textContent = "Please enter a name to continue.";
+        return;
+      }
+      onlinePlayerName = val;
+      showView("lobby");
+    });
+
+    document.getElementById("open-create-room-btn").addEventListener("click", openCreateRoomModal);
+    document.getElementById("cancel-create-room-btn").addEventListener("click", closeCreateRoomModal);
+    document.getElementById("confirm-create-room-btn").addEventListener("click", confirmCreateRoom);
+
+    document.getElementById("leave-room-btn").addEventListener("click", async () => {
+      if (currentRoomId && currentRoomData && currentRoomData.guestId === onlineUserId) {
+        await fbPatch(`/rooms/${currentRoomId}`, { guestId: null, guestName: null });
+      }
+      currentRoomId = null;
+      currentRoomData = null;
+      showView("lobby");
+    });
+
+    deleteRoomBtn.addEventListener("click", async () => {
+      if (!currentRoomId) return;
+      await fbDelete(`/rooms/${currentRoomId}`);
+      currentRoomId = null;
+      currentRoomData = null;
+      showView("lobby");
+    });
+
+    spinBtn.addEventListener("click", handleSpinClick);
 
     p1NameInput.addEventListener("input", () => {
-      state.p1Name = p1NameInput.value.trim() || "Player 1";
-      saveProgress();
+      if (viewMode !== "local") return;
+      localState.p1Name = p1NameInput.value.trim() || "Player 1";
+      saveLocalState();
     });
 
     p2NameInput.addEventListener("input", () => {
-      state.p2Name = p2NameInput.value.trim() || "Player 2";
-      saveProgress();
+      if (viewMode !== "local") return;
+      localState.p2Name = p2NameInput.value.trim() || "Player 2";
+      saveLocalState();
     });
 
-    document.getElementById("reset-scores-btn").addEventListener("click", () => {
-      state.p1Score = 0;
-      state.p2Score = 0;
-      state.history = [];
-      saveProgress();
-      renderAll();
-    });
-
-    document.getElementById("reset-default-btn").addEventListener("click", () => {
-      state.p1Score = 0;
-      state.p2Score = 0;
-      state.history = [];
-      if (aredlCatalog.length > 0) {
-        state.items = aredlCatalog.map((d) => ({ ...d }));
-        state.selectedItem = null;
-        saveProgress();
-        renderAll();
-      } else {
-        fetchAredlDemons(true);
+    resetScoresBtn.addEventListener("click", async () => {
+      if (viewMode === "online-room" && currentRoomId) {
+        await fbPatch(`/rooms/${currentRoomId}`, { p1Score: 0, p2Score: 0, history: [] });
+        currentRoomData.p1Score = 0;
+        currentRoomData.p2Score = 0;
+        currentRoomData.history = [];
+        renderActiveView();
+        return;
       }
+      localState.p1Score = 0;
+      localState.p2Score = 0;
+      localState.history = [];
+      saveLocalState();
+      renderActiveView();
     });
 
-    const hadSaved = loadSavedProgress();
-    if (!hadSaved) {
-      state.items = FALLBACK_ITEMS.map((d) => ({ ...d }));
+    resetDefaultBtn.addEventListener("click", async () => {
+      const base = aredlCatalog.length > 0 ? aredlCatalog.map((d) => ({ ...d })) : FALLBACK_ITEMS.map((d) => ({ ...d }));
+      if (viewMode === "online-room" && currentRoomId) {
+        await fbPatch(`/rooms/${currentRoomId}`, {
+          items: base,
+          selectedItem: null,
+          p1Score: 0,
+          p2Score: 0,
+          history: []
+        });
+        currentRoomData.items = base;
+        currentRoomData.selectedItem = null;
+        currentRoomData.p1Score = 0;
+        currentRoomData.p2Score = 0;
+        currentRoomData.history = [];
+        renderActiveView();
+        return;
+      }
+      localState.items = base;
+      localState.selectedItem = null;
+      localState.p1Score = 0;
+      localState.p2Score = 0;
+      localState.history = [];
+      saveLocalState();
+      renderActiveView();
+    });
+
+    const hadLocal = loadLocalState();
+    if (!hadLocal) {
+      localState.items = FALLBACK_ITEMS.map((d) => ({ ...d }));
     }
-    renderAll();
-    fetchAredlDemons(!hadSaved);
+    fetchAredlDemons(!hadLocal);
   </script>
 </body>
 </html>
